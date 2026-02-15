@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عرض البيانات - المعلمون والطلاب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --surface-hover: #243044;
+      --border: #2d3a4d;
+      --text: #e7e9ea;
+      --text-muted: #8b98a5;
+      --accent: #1d9bf0;
+      --accent-hover: #1a8cd8;
+      --success: #00ba7c;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      padding: 0.6rem 1.2rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .tab:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .search-wrap {
+      margin-bottom: 1.5rem;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 0.85rem 1rem 0.85rem 2.75rem;
+      font-size: 1rem;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.2s;
+    }
+
+    .search-box::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-box:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(29, 155, 240, 0.2);
+    }
+
+    .search-icon {
+      position: relative;
+    }
+
+    .search-icon::before {
+      content: "🔍";
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1.1rem;
+      opacity: 0.6;
+    }
+
+    .search-icon .search-box {
+      padding-right: 2.75rem;
+      padding-left: 1rem;
+    }
+
+    .filter-class {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .filter-class label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .filter-class select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      min-width: 140px;
+    }
+
+    .panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-hover);
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: rgba(29, 155, 240, 0.06);
+    }
+
+    .no-results {
+      padding: 2rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .count {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      th, td {
+        padding: 0.5rem 0.6rem;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>عرض البيانات</h1>
+      <p class="count">المعلمون والطلاب</p>
+    </header>
+
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="teachers">المعلمون</button>
+      <button type="button" class="tab" data-tab="students">الطلاب</button>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-icon">
+        <input type="text" class="search-box" id="searchInput" placeholder="ابحث بالاسم..." autocomplete="off">
+      </div>
+      <div class="filter-class" id="filterClassWrap" style="display: none;">
+        <label for="classFilter">الصف:</label>
+        <select id="classFilter">
+          <option value="">جميع الصفوف</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="panelTeachers" class="panel active">
+      <div class="table-wrap">
+        <p class="count" id="teachersCount"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>الرمز</th>
+              <th>اسم المعلم</th>
+            </tr>
+          </thead>
+          <tbody id="teachersBody"></tbody>
+        </table>
+      </div>
+      <div id="teachersNoResults" class="no-results" style="display: none;">لا توجد نتائج</div>
+    </div>
+
+    <div id="panelStudents" class="panel">
+      <div class="table-wrap">
+        <p class="count" id="studentsCount"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>كلمة المرور</th>
+              <th>الكود</th>
+              <th>الصف</th>
+              <th>اسم الطالب</th>
+            </tr>
+          </thead>
+          <tbody id="studentsBody"></tbody>
+        </table>
+      </div>
+      <div id="studentsNoResults" class="no-results" style="display: none;">لا توجد نتائج</div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    const searchInput = document.getElementById('searchInput');
+    const classFilter = document.getElementById('classFilter');
+    const filterClassWrap = document.getElementById('filterClassWrap');
+    const teachersBody = document.getElementById('teachersBody');
+    const studentsBody = document.getElementById('studentsBody');
+    const teachersCount = document.getElementById('teachersCount');
+    const studentsCount = document.getElementById('studentsCount');
+    const teachersNoResults = document.getElementById('teachersNoResults');
+    const studentsNoResults = document.getElementById('studentsNoResults');
+
+    let currentTab = 'teachers';
+
+    function escapeRegExp(s) {
+      return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function normalizeArabic(str) {
+      if (!str) return '';
+      return String(str).trim().replace(/\s+/g, ' ');
+    }
+
+    function matchSearch(name, query) {
+      if (!query) return true;
+      const n = normalizeArabic(name);
+      const q = normalizeArabic(query);
+      const parts = q.split(/\s+/).filter(Boolean);
+      return parts.every(part => n.includes(part));
+    }
+
+    function renderTeachers(filterQuery) {
+      let list = DATA.teachers || [];
+      if (filterQuery) {
+        list = list.filter(t => matchSearch(t.name, filterQuery));
+      }
+      teachersCount.textContent = `عدد المعلمين: ${list.length}`;
+      teachersBody.innerHTML = list.length
+        ? list.map(t => `<tr><td>${escapeHtml(t.code)}</td><td>${escapeHtml(t.name)}</td></tr>`).join('')
+        : '';
+      teachersNoResults.style.display = list.length ? 'none' : 'block';
+    }
+
+    function renderStudents(filterQuery, classVal) {
+      let list = DATA.students || [];
+      if (filterQuery) {
+        list = list.filter(s => matchSearch(s.name, filterQuery));
+      }
+      if (classVal) {
+        list = list.filter(s => s.class === classVal);
+      }
+      studentsCount.textContent = `عدد الطلاب: ${list.length}`;
+      studentsBody.innerHTML = list.length
+        ? list.map(s => `<tr><td>${escapeHtml(s.password)}</td><td>${escapeHtml(s.code)}</td><td>${escapeHtml(s.class)}</td><td>${escapeHtml(s.name)}</td></tr>`).join('')
+        : '';
+      studentsNoResults.style.display = list.length ? 'none' : 'block';
+    }
+
+    function escapeHtml(str) {
+      if (str == null) return '';
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function fillClassFilter() {
+      const classes = [...new Set((DATA.students || []).map(s => s.class))].sort();
+      classFilter.innerHTML = '<option value="">جميع الصفوف</option>' +
+        classes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+
+    function onSearch() {
+      const q = searchInput.value.trim();
+      if (currentTab === 'teachers') {
+        renderTeachers(q);
+      } else {
+        renderStudents(q, classFilter.value || '');
+      }
+    }
+
+    document.querySelectorAll('.tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel' + (currentTab === 'teachers' ? 'Teachers' : 'Students')).classList.add('active');
+        filterClassWrap.style.display = currentTab === 'students' ? 'flex' : 'none';
+        onSearch();
+      });
+    });
+
+    searchInput.addEventListener('input', onSearch);
+    searchInput.addEventListener('keyup', onSearch);
+    classFilter.addEventListener('change', onSearch);
+
+    fillClassFilter();
+    renderTeachers('');
+    renderStudents('', '');
+  </script>
+</body>
+</html>
